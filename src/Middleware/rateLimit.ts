@@ -1,7 +1,7 @@
 import rateLimit from "express-rate-limit"
 import express from 'express'
 
-const app = express()
+// const app = express()
 
 export const limiter = rateLimit({
     max:2,

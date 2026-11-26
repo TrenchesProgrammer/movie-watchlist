@@ -80,7 +80,7 @@ router.get("/google", (req: Request, res: Response) => {
 router.get("/google/callback", async (req: Request, res: Response): Promise<void> => {
   const code = req.query.code as string | undefined;
   const errorParam = req.query.error as string | undefined;
-  const clientUrl = process.env.CLIENT_URL || "http://localhost:3000";
+  const clientUrl = process.env.CLIENT_URL || "http://localhost:4001";
 
   if (errorParam) {
     console.error("Google OAuth callback returned error:", errorParam);
