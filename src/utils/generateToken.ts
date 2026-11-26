@@ -9,7 +9,6 @@ export const generateToken = (userId: string, res:Response): string => {
 
   const payload = { id: userId };
 
-  // Explicitly type the options to satisfy jsonwebtoken's strict types
   const options: SignOptions = {
     expiresIn: (process.env.JWT_EXPIRES_IN || "7d") as SignOptions["expiresIn"],
   };

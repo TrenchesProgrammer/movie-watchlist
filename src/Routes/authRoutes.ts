@@ -80,7 +80,7 @@ router.get("/google", (req: Request, res: Response) => {
 router.get("/google/callback", async (req: Request, res: Response): Promise<void> => {
   const code = req.query.code as string | undefined;
   const errorParam = req.query.error as string | undefined;
-  const clientUrl = process.env.CLIENT_URL || "http://localhost:4001";
+  const clientUrl = process.env.CLIENT_URL || "http://localhost:3000";
 
   if (errorParam) {
     console.error("Google OAuth callback returned error:", errorParam);
@@ -118,7 +118,7 @@ router.get("/google/callback", async (req: Request, res: Response): Promise<void
       return;
     }
 
-    // 2. Fetch Google user profile
+    
     const userRes = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
       headers: { Authorization: `Bearer ${tokenData.access_token}` },
     });
@@ -145,14 +145,14 @@ router.get("/google/callback", async (req: Request, res: Response): Promise<void
       },
     });
 
-    // If not found by provider ID, check if user exists with the same email
+    
     if (!user && email) {
       const existingByEmail = await prisma.user.findUnique({
         where: { email },
       });
 
       if (existingByEmail) {
-        // Link Google provider to existing account
+        
         user = await prisma.user.update({
           where: { id: existingByEmail.id },
           data: {
@@ -165,7 +165,6 @@ router.get("/google/callback", async (req: Request, res: Response): Promise<void
       }
     }
 
-    // If still not found, create new user
     if (!user) {
       user = await prisma.user.create({
         data: {
@@ -177,7 +176,7 @@ router.get("/google/callback", async (req: Request, res: Response): Promise<void
         },
       });
     } else {
-      // Refresh profile data if updated
+
       user = await prisma.user.update({
         where: { id: user.id },
         data: {
@@ -187,7 +186,6 @@ router.get("/google/callback", async (req: Request, res: Response): Promise<void
       });
     }
 
-    // 4. Set JWT cookie and generate token
     const token = generateToken(user.id, res);
 
     // 5. Redirect to frontend with token and userId
