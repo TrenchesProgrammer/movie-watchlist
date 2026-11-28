@@ -1,8 +1,8 @@
 import express, { Request, Response } from "express";
-import { register, login, logout } from "../controllers/authController";
+import { register, login, logout, welcomeEmail } from "../controllers/authController";
 import { prisma } from "../config/db";
 import { generateToken } from "../utils/generateToken";
-
+const nodemailer = require("nodemailer")
 interface GoogleTokenResponse {
   access_token?: string;
   id_token?: string;
@@ -48,6 +48,7 @@ router.post("/register", register);
 router.post("/login", login);
 router.post("/logout", logout);
 
+router.post('/welcome', welcomeEmail)
 // ==================== GOOGLE OAUTH ====================
 
 router.get("/google", (req: Request, res: Response) => {
@@ -117,8 +118,6 @@ router.get("/google/callback", async (req: Request, res: Response): Promise<void
       );
       return;
     }
-
-    
     const userRes = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
       headers: { Authorization: `Bearer ${tokenData.access_token}` },
     });
@@ -143,14 +142,11 @@ router.get("/google/callback", async (req: Request, res: Response): Promise<void
           providerId: googleId,
         },
       },
-    });
-
-    
+    });    
     if (!user && email) {
       const existingByEmail = await prisma.user.findUnique({
         where: { email },
       });
-
       if (existingByEmail) {
         
         user = await prisma.user.update({

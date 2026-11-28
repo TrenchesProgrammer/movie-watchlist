@@ -88,3 +88,40 @@ export const logout = async(req:Request, res:Response) =>{
         message:"Logged out successfully"
     })
 }
+const nodemailer = require('nodemailer')
+const transporter = nodemailer.createTransport({
+  host: "smtp.gmail.com",
+  port: 587,
+  secure: false, 
+  auth: {
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS,
+  },
+})
+export const welcomeEmail  = async (req:Request, res:Response)=>{
+
+  const {name, email} = req.body
+  if(!name || !email){
+    return res.status(400).json({
+      error:"Invalid name or email"
+    })
+  }
+
+try {
+  const info = await transporter.sendMail({
+    from: `"NETAPPS INTERN" <${process.env.SMTP_USER}>`, // sender address
+    to: `${email}`, // list of recipients
+    subject: "Welcome", // subject line
+    text: `Welcome, ${name}, thanks for joining our cult. Initiation soon`, // plain text body
+   
+  });
+
+  res.status(200).json({
+    message:'success'
+  })
+  console.log("Message sent: %s", info.messageId);
+} catch (err) {
+  console.error("Error while sending mail:", err);
+  res.status(500).json({error:"Failed to send mail"})
+}
+}
