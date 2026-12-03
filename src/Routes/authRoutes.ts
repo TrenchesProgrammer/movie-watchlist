@@ -1,8 +1,8 @@
 import express, { Request, Response } from "express";
-import { register, login, logout, welcomeEmail } from "../controllers/authController";
+import { register, login, logout } from "../controllers/authController";
 import { prisma } from "../config/db";
 import { generateToken } from "../utils/generateToken";
-const nodemailer = require("nodemailer")
+
 interface GoogleTokenResponse {
   access_token?: string;
   id_token?: string;
@@ -48,7 +48,40 @@ router.post("/register", register);
 router.post("/login", login);
 router.post("/logout", logout);
 
-router.post('/welcome', welcomeEmail)
+const nodemailer = require('nodemailer')
+const transporter = nodemailer.createTransport({
+  host: "smtp.gmail.com",
+  port: 587,
+  secure: false, 
+  auth: {
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS,
+  },
+})
+const welcomeEmail  = async (name,email)=>{
+
+  if(!name || !email){
+    return {error:"Invalid name or email"}
+  }
+
+try {
+  const info = await transporter.sendMail({
+    from: `"NETAPPS INTERN" <${process.env.SMTP_USER}>`, // sender address
+    to: `${email}`, // list of recipients
+    subject: "Welcome", // subject line
+    text: `Welcome, ${name}, thanks for joining our cult. Initiation soon`, // plain text body
+   
+  });
+
+  return{
+    message:'success'
+  }
+  console.log("Message sent: %s", info.messageId);
+} catch (err) {
+  console.error("Error while sending mail:", err);
+  return {error:"Failed to send mail"}
+}
+}
 // ==================== GOOGLE OAUTH ====================
 
 router.get("/google", (req: Request, res: Response) => {
@@ -171,6 +204,7 @@ router.get("/google/callback", async (req: Request, res: Response): Promise<void
           avatarUrl,
         },
       });
+      welcomeEmail(name,email)
     } else {
 
       user = await prisma.user.update({
@@ -350,6 +384,7 @@ router.get("/github/callback", async (req: Request, res: Response): Promise<void
           avatarUrl,
         },
       });
+      welcomeEmail(name,email)
     } else {
       user = await prisma.user.update({
         where: { id: user.id },
